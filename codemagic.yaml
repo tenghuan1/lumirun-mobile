@@ -1,14 +1,14 @@
 workflows:
   ios-unsigned:
     name: LUMIRUN iOS 未签名构建
-    instance_type: mac_mini_m2
     max_build_duration: 60
     environment:
       flutter: 3.19.6
       cocoapods: default
       # Flutter 3.19.6 只支持 Xcode 15.x。
-      # 写成 latest 会拿到 Xcode 16/26，xcodebuild 会直接失败；
-      # 而 Flutter 对该失败只会误报「缺少 Development Team」，掩盖真实原因。
+      # 注意：不要写 instance_type。指定 xcode 后 Codemagic 会自动挑选装有该版本
+      # Xcode 的机器；若固定成 mac_mini_m2，会落到最新的 macOS 26 镜像（只带
+      # Xcode 26），直接报「Unsupported Xcode version: 15.4」。
       xcode: 15.4
     cache:
       cache_paths:
