@@ -25,6 +25,11 @@ workflows:
         script: |
           set -e
           flutter pub get
+          # package_info_plus 8.0.2 在非 Web 平台会无条件导出 Windows 实现，
+          # 导致 win32 5.5.0 也进入 iOS 的编译图；而 Dart 3.5 删除了
+          # UnmodifiableUint8ListView（win32 5.5.4+ 才修复）。
+          # 只在 CI 里升级 win32，避免影响本地 Flutter 3.19 的 pub get。
+          flutter pub upgrade win32
       - name: 构建 iOS（不签名）
         script: |
           # Flutter 对未识别的 xcodebuild 失败只会误报「缺少 Development Team」，
