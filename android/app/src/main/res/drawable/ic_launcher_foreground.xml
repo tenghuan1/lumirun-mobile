@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 逐光 LUMIRUN 标志：上升轨迹 + 地平线 + 终点光点 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.2109"
+        android:scaleY="0.2109">
+        <path
+            android:pathData="M112,332 L204,206 L268,300 L400,152"
+            android:strokeColor="#FFD700"
+            android:strokeWidth="36"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M104,372 H408"
+            android:strokeColor="#FFD700"
+            android:strokeAlpha="0.38"
+            android:strokeWidth="24"
+            android:strokeLineCap="round" />
+        <path
+            android:fillColor="#FFD700"
+            android:pathData="M378,152 a22,22 0 1,0 44,0 a22,22 0 1,0 -44,0" />
+    </group>
+</vector>

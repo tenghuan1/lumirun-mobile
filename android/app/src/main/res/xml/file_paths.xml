@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- 覆盖 filesDir -->
+    <files-path name="internal_files" path="." />
+    <cache-path name="internal_cache" path="." />
+    <!-- getApplicationSupportDirectory 对应 no_backup 目录（filesDir 的兄弟目录），
+         标准 tag 无法覆盖，用 root-path 兜底以支持 update.apk 安装 -->
+    <root-path name="root" path="." />
+</paths>

@@ -1,0 +1,43 @@
+workflows:
+  ios-unsigned:
+    name: LUMIRUN iOS 未签名构建
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: 3.19.6
+      cocoapods: default
+      xcode: latest
+    cache:
+      cache_paths:
+        - ~/.pub-cache
+        - ios/Pods
+    scripts:
+      - name: 环境检查
+        script: |
+          flutter --version
+          xcodebuild -version
+          pod --version
+      - name: 安装依赖
+        script: |
+          flutter pub get
+      - name: 构建 iOS（不签名）
+        script: |
+          flutter build ios --release --no-codesign
+      - name: 打包未签名 IPA
+        script: |
+          cd build/ios/iphoneos
+          mkdir -p Payload
+          cp -r Runner.app Payload/
+          zip -qry Lumirun-unsigned.ipa Payload
+          ls -lh Lumirun-unsigned.ipa
+    artifacts:
+      - build/ios/iphoneos/*.ipa
+      - build/ios/iphoneos/Runner.app
+      - /tmp/xcodebuild_logs/*.log
+
+# 说明：
+# 1. 本 workflow 只做「未签名 IPA」，用于拿到可安装的包。
+# 2. 真机安装需要在 Windows 上用 Sideloadly 等工具，以自己的 Apple ID 重签。
+# 3. 若要正式分发（TestFlight），需要 Apple 开发者账号，届时在 Codemagic
+#    的 Code signing identities 上传证书后，把最后一步替换为
+#    `flutter build ipa --release --export-options-plist=...` 即可。

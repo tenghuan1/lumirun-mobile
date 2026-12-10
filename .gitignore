@@ -1,0 +1,90 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.buildlog/
+.history
+.svn/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# 签名文件与密钥（严禁提交）
+/android/key/
+/android/key.properties
+*.jks
+*.keystore
+
+# 本地构建垃圾与安装包
+*.hprof
+*.apk
+
+# Android 构建产物与本地配置
+/android/.gradle/
+/android/local.properties
+/android/app/.cxx/
+/android/captures/
+/android/.kotlin/
+
+# iOS 构建产物与本地配置
+/ios/Pods/
+/ios/.symlinks/
+/ios/Flutter/Flutter.framework
+/ios/Flutter/Flutter.podspec
+/ios/Flutter/Generated.xcconfig
+/ios/Flutter/ephemeral/
+/ios/Flutter/flutter_export_environment.sh
+/ios/Runner/GeneratedPluginRegistrant.*
+/ios/ServiceDefinitions.json
+/ios/**/xcuserdata/
+/ios/**/DerivedData/
+*.ipa
+*.dSYM
+*.dSYM.zip
+
+# 鸿蒙构建产物
+/harmony/oh_modules/
+/harmony/build/
+/harmony/.hvigor/
+
+# 根目录本地调试产物（截图、UI dump、日志、本地数据库、临时脚本）
+/*.png
+/*.xml
+/*.txt
+/*.db
+/*.ps1
+/*.py
+/gen_icon.dart
