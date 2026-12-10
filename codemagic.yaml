@@ -27,24 +27,10 @@ workflows:
           flutter pub get
       - name: 构建 iOS（不签名）
         script: |
-          set +e
-          flutter build ios --release --no-codesign
-          code=$?
-          if [ $code -ne 0 ]; then
-            echo "===== 构建失败，以下为 xcodebuild 真实错误 ====="
-            for f in /tmp/xcodebuild_logs/*.log; do
-              [ -f "$f" ] || continue
-              echo "--- $f"
-              tail -n 300 "$f"
-            done
-            # Flutter 对未识别的失败会误报「缺少 Development Team」，
-            # 但产物其实可能已生成，此时继续打包。
-            if [ -f build/ios/iphoneos/Runner.app/Frameworks/App.framework/App ]; then
-              echo "Runner.app 已完整生成，继续打包"
-            else
-              exit $code
-            fi
-          fi
+          # Flutter 对未识别的 xcodebuild 失败只会误报「缺少 Development Team」，
+          # 这里用 --verbose 把 xcodebuild 的真实输出完整打进日志。
+          set -o pipefail
+          flutter build ios --release --no-codesign --verbose 2>&1 | tee /tmp/ios_build.log
       - name: 打包未签名 IPA
         script: |
           set -e
@@ -57,7 +43,7 @@ workflows:
     artifacts:
       - build/ios/iphoneos/*.ipa
       - build/ios/iphoneos/Runner.app
-      - /tmp/xcodebuild_logs/*.log
+      - /tmp/ios_build.log
 
 # 说明：
 # 1. 本 workflow 只做「未签名 IPA」，用于拿到可安装的包。
