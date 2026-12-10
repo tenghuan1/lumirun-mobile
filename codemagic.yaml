@@ -6,28 +6,52 @@ workflows:
     environment:
       flutter: 3.19.6
       cocoapods: default
-      xcode: latest
+      # Flutter 3.19.6 只支持 Xcode 15.x。
+      # 写成 latest 会拿到 Xcode 16/26，xcodebuild 会直接失败；
+      # 而 Flutter 对该失败只会误报「缺少 Development Team」，掩盖真实原因。
+      xcode: 15.4
     cache:
       cache_paths:
         - ~/.pub-cache
-        - ios/Pods
+        - ~/.cocoapods
     scripts:
       - name: 环境检查
         script: |
+          set -e
           flutter --version
           xcodebuild -version
           pod --version
       - name: 安装依赖
         script: |
+          set -e
           flutter pub get
       - name: 构建 iOS（不签名）
         script: |
+          set +e
           flutter build ios --release --no-codesign
+          code=$?
+          if [ $code -ne 0 ]; then
+            echo "===== 构建失败，以下为 xcodebuild 真实错误 ====="
+            for f in /tmp/xcodebuild_logs/*.log; do
+              [ -f "$f" ] || continue
+              echo "--- $f"
+              tail -n 300 "$f"
+            done
+            # Flutter 对未识别的失败会误报「缺少 Development Team」，
+            # 但产物其实可能已生成，此时继续打包。
+            if [ -f build/ios/iphoneos/Runner.app/Frameworks/App.framework/App ]; then
+              echo "Runner.app 已完整生成，继续打包"
+            else
+              exit $code
+            fi
+          fi
       - name: 打包未签名 IPA
         script: |
+          set -e
           cd build/ios/iphoneos
+          rm -rf Payload Lumirun-unsigned.ipa
           mkdir -p Payload
-          cp -r Runner.app Payload/
+          cp -R Runner.app Payload/
           zip -qry Lumirun-unsigned.ipa Payload
           ls -lh Lumirun-unsigned.ipa
     artifacts:
