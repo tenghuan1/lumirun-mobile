@@ -60,5 +60,9 @@
 	</array>
 	<key>UIStatusBarStyle</key>
 	<string>UIStatusBarStyleDarkContent</string>
+	<!-- 关闭 Impeller：Flutter 3.24.5 的 Impeller 在新版 iOS 上会黑屏，
+	     改用 Skia 渲染可正常出画面 -->
+	<key>FLTEnableImpeller</key>
+	<false/>
 </dict>
 </plist>
