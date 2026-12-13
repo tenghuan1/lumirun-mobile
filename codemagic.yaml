@@ -3,13 +3,14 @@ workflows:
     name: LUMIRUN iOS 未签名构建
     max_build_duration: 60
     environment:
-      # Codemagic 共享构建机已下架 Xcode 15.x，旧版 Flutter 3.19.6 无法再构建。
-      # 3.24.5 是支持 Xcode 16 的 Flutter 版本中与 3.19 差异最小的一版，
-      # 代码中未使用 3.19→3.24 的移除 API（WillPopScope/TextTheme 旧命名等）。
-      flutter: 3.24.5
+      # iOS 27 已强制 UIScene 生命周期，Flutter 3.41+ 才支持（含 CLI 自动迁移）。
+      # 3.24.5 及更早的引擎在 iOS 27 上进程能启动但渲染不出画面（黑屏）。
+      # 3.50.2 是当前 stable（2026-12-05），Dart 3.14.2。
+      flutter: 3.50.2
       cocoapods: default
       # 不要写 instance_type：指定 xcode 后由 Codemagic 自动挑选装有该 Xcode 的机器。
-      xcode: 16.2
+      # 用 Xcode 26.x（而非 27）构建：iOS 27 SDK 会强制 UIScene，26 更稳。
+      xcode: 26.6
     cache:
       cache_paths:
         - ~/.pub-cache
@@ -24,12 +25,10 @@ workflows:
       - name: 安装依赖
         script: |
           set -e
+          # Dart 3.14 下需要把依赖整体升到兼容版本（win32 等旧锁定版本会被移除的 API 影响）。
+          # pubspec 的版本上限足够，直接 pub upgrade 会一并解决。
           flutter pub get
-          # package_info_plus 8.0.2 在非 Web 平台会无条件导出 Windows 实现，
-          # 导致 win32 5.5.0 也进入 iOS 的编译图；而 Dart 3.5 删除了
-          # UnmodifiableUint8ListView（win32 5.5.4+ 才修复）。
-          # 只在 CI 里升级 win32，避免影响本地 Flutter 3.19 的 pub get。
-          flutter pub upgrade win32
+          flutter pub upgrade
       - name: 构建 iOS（不签名）
         script: |
           # Flutter 对未识别的 xcodebuild 失败只会误报「缺少 Development Team」，
