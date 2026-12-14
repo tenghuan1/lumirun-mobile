@@ -19,12 +19,14 @@ class MapTileLayer extends StatelessWidget {
       // 使用 HTTPS 加载高德瓦片，避免明文传输被篡改
       // style=7 为标准彩色矢量地图；style=8 是高德灰白极简风格，整张图发灰，
       // 看起来像蒙了一层遮罩，成绩页对比之下尤其明显。
-      urlTemplate: 'https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=7&x={x}&y={y}&z={z}',
+      // 域名用 wprd：webrd 是网页端旧图源，CDN 缓存长期不刷新（实测 Age 达 11 天），
+      // 底图数据明显滞后；wprd 为现行图源，同坐标瓦片内容更新。
+      urlTemplate: 'https://wprd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=7&x={x}&y={y}&z={z}',
       subdomains: const ['1', '2', '3', '4'],
       userAgentPackageName: 'com.smartrun.mobile',
       // 本地瓦片缓存：减少流量与弱网卡顿，可在「我的-地图缓存」中查看与清理
       tileProvider: CachedNetworkTileProvider(
-        urlTemplate: 'https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=7&x={x}&y={y}&z={z}',
+        urlTemplate: 'https://wprd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=7&x={x}&y={y}&z={z}',
         subdomains: const ['1', '2', '3', '4'],
         userAgentPackageName: 'com.smartrun.mobile',
       ),
