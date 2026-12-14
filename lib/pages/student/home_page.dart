@@ -435,15 +435,16 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildPlanCard() {
-    final year = _runPlan['year'] ?? DateTime.now().year;
-    // 学年标签由服务端下发（如「2026-2027 学年」），旧版本接口无该字段时按年份兜底
-    final schoolYearLabel = _runPlan['schoolYearLabel']?.toString() ?? '$year 学年';
-    final planCount = _parseInt(_runPlan['planCount']);
-    final completedCount = _parseInt(_runPlan['completedCount']);
-    final remainingCount = _parseInt(_runPlan['remainingCount']);
+    // 学期计划：服务端按当前学期（春季 2-7 月 / 秋季 9 月-次年 1 月）下发标签与目标总里程
+    final semesterLabel = _runPlan['semesterLabel']?.toString() ?? '本学期';
+    final targetDistance = _parseDouble(_runPlan['targetDistance']) ?? 0;
+    final completedDistance = _parseDouble(_runPlan['completedDistance']) ?? 0;
+    final remainingDistance = _parseDouble(_runPlan['remainingDistance']) ??
+        math.max(0.0, targetDistance - completedDistance);
     final minDistance = _parseDouble(_runPlan['minDistancePerRun']) ?? 1.0;
-    final minCount = _parseInt(_runPlan['minCountPerSemester']);
-    final progress = planCount > 0 ? (completedCount / planCount).clamp(0.0, 1.0) : 0.0;
+    final progress = targetDistance > 0
+        ? (completedDistance / targetDistance).clamp(0.0, 1.0)
+        : 0.0;
 
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -456,7 +457,7 @@ class _HomePageState extends State<HomePage> {
             children: [
               Expanded(
                 child: Text(
-                  '$schoolYearLabel跑步计划',
+                  '$semesterLabel跑步计划',
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: _primaryTextColor),
                 ),
               ),
@@ -467,7 +468,7 @@ class _HomePageState extends State<HomePage> {
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
-                  '每次≥${minDistance.toStringAsFixed(1)}km',
+                  '单次≥${minDistance.toStringAsFixed(1)}km',
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: _brandTextColor),
                 ),
               ),
@@ -476,11 +477,11 @@ class _HomePageState extends State<HomePage> {
           const SizedBox(height: 16),
           Row(
             children: [
-              Expanded(child: _buildPlanItem('计划次数', '$planCount')),
+              Expanded(child: _buildPlanItem('目标里程', '${targetDistance.toStringAsFixed(1)} km')),
               Container(width: 1, height: 28, color: _dividerColor),
-              Expanded(child: _buildPlanItem('已跑次数', '$completedCount')),
+              Expanded(child: _buildPlanItem('已完成', '${completedDistance.toStringAsFixed(1)} km')),
               Container(width: 1, height: 28, color: _dividerColor),
-              Expanded(child: _buildPlanItem('剩余次数', '$remainingCount')),
+              Expanded(child: _buildPlanItem('还差', '${remainingDistance.toStringAsFixed(1)} km')),
             ],
           ),
           const SizedBox(height: 16),
@@ -501,11 +502,10 @@ class _HomePageState extends State<HomePage> {
                 style: TextStyle(fontSize: 12, color: _secondaryTextColor),
               ),
               const Spacer(),
-              if (minCount > 0)
-                Text(
-                  '每学期至少 $minCount 次',
-                  style: TextStyle(fontSize: 12, color: _secondaryTextColor),
-                ),
+              Text(
+                progress >= 1 ? '本学期已达标' : '按本学期有效跑步累计',
+                style: TextStyle(fontSize: 12, color: _secondaryTextColor),
+              ),
             ],
           ),
         ],
