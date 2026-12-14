@@ -30,12 +30,11 @@ class MapTileLayer extends StatelessWidget {
       ),
       tileDisplay:
           fadeIn ? const TileDisplay.fadeIn() : const TileDisplay.instantaneous(),
-      // 高密度屏（iOS 3x / 安卓 2.75x）下若按 1x 请求瓦片，每片会被放大 2~3 倍
-      // 渲染，路网糊成一片。开启 retina 模拟后改请求 z+1 的瓦片并以半尺寸绘制，
-      // 清晰度明显提升（请求量增加，由本地瓦片缓存分担）。
-      retinaMode: true,
+      // retinaMode 需配合 URL 中的 {r} 占位符使用，高德瓦片没有该占位符，
+      // 开启后 flutter_map 会按 z+1 请求并缩小绘制，实测整屏空白，故保持关闭。
+      retinaMode: false,
       maxZoom: 19,
-      maxNativeZoom: 19,
+      maxNativeZoom: 18,
       panBuffer: 2,
       keepBuffer: 3,
     );
