@@ -158,6 +158,9 @@ class RunResultPage extends StatelessWidget {
                         initialCameraFit: CameraFit.bounds(
                           bounds: LatLngBounds.fromPoints(track),
                           padding: const EdgeInsets.all(38),
+                          // 短距离轨迹若按容器铺满会放大到 18 级，
+                          // 该层级只有建筑轮廓没有路网，整张图发白看不清
+                          maxZoom: 16,
                         ),
                         initialCenter: track.first,
                         initialZoom: 16,
@@ -173,8 +176,8 @@ class RunResultPage extends StatelessWidget {
                             // 深色描边打底，保证浅色地图上路线清晰
                             Polyline(
                               points: track,
-                              strokeWidth: 9,
-                              color: Colors.black.withOpacity(0.15),
+                              strokeWidth: 10,
+                              color: Colors.black.withOpacity(0.28),
                             ),
                             Polyline(
                               points: track,
