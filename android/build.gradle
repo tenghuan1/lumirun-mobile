@@ -12,6 +12,17 @@ rootProject.buildDir = '../build'
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
 }
+// 部分 Flutter 插件（如 camera_android）自身 compileSdk 仍为 34，
+// 新版 flutter_plugin_android_lifecycle 要求消费方至少 36，
+// 统一抬到 36 避免 checkReleaseAarMetadata 失败。
+// 必须在 evaluationDependsOn 之前注册，否则目标工程可能已评估完毕。
+subprojects { subproject ->
+    subproject.afterEvaluate {
+        if (subproject.hasProperty('android')) {
+            subproject.android.compileSdkVersion 36
+        }
+    }
+}
 subprojects {
     project.evaluationDependsOn(':app')
 }
