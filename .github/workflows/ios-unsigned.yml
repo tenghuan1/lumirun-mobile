@@ -26,6 +26,15 @@ jobs:
       - name: Build iOS (unsigned)
         run: flutter build ios --release --no-codesign
 
+      - name: Embed widget extension
+        run: |
+          APP=build/ios/iphoneos/Runner.app
+          EXT=build/ios/Release-iphoneos/LiveActivityExtension.appex
+          if [ ! -d "$EXT" ]; then EXT=build/ios/iphoneos/LiveActivityExtension.appex; fi
+          mkdir -p "$APP/PlugIns"
+          cp -R "$EXT" "$APP/PlugIns/"
+          ls -l "$APP/PlugIns/"
+
       - name: Package unsigned IPA
         run: |
           cd build/ios/iphoneos
