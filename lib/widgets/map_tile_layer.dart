@@ -73,12 +73,11 @@ class _MapTileLayerState extends State<MapTileLayer> {
     return TileLayer(
       urlTemplate: url,
       subdomains: _subdomains,
-      userAgentPackageName: 'com.smartrun.mobile',
       // 本地瓦片缓存：减少流量与弱网卡顿，可在「我的-地图缓存」中查看与清理
+      // 瓦片请求 UA 由 CachedNetworkTileProvider 统一设为浏览器 UA（天地图反爬校验）
       tileProvider: CachedNetworkTileProvider(
         urlTemplate: url,
         subdomains: _subdomains,
-        userAgentPackageName: 'com.smartrun.mobile',
       ),
       tileDisplay: display,
       retinaMode: false,

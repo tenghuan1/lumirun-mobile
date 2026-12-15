@@ -133,16 +133,23 @@ class _CacheEntry {
   _CacheEntry({required this.file, required this.stat});
 }
 
+/// 瓦片请求默认 User-Agent。
+/// 天地图会校验 UA：非浏览器 UA（如应用包名、dart:io 默认 UA）一律返回 403，
+/// 导致地图整片空白，因此统一使用移动端浏览器 UA。
+const String kDefaultTileUserAgent =
+    'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) '
+    'Chrome/120.0.0.0 Mobile Safari/537.36';
+
 /// 自定义带缓存的 TileProvider，基于 flutter_map 官方 TileProvider 扩展。
 class CachedNetworkTileProvider extends TileProvider {
   final String urlTemplate;
   final List<String> subdomains;
-  final String userAgentPackageName;
+  final String userAgent;
 
   CachedNetworkTileProvider({
     required this.urlTemplate,
     this.subdomains = const ['1', '2', '3', '4'],
-    this.userAgentPackageName = 'com.smartrun.mobile',
+    this.userAgent = kDefaultTileUserAgent,
   });
 
   String _tileUrl(int x, int y, int z) {
@@ -157,15 +164,15 @@ class CachedNetworkTileProvider extends TileProvider {
   @override
   ImageProvider getImage(TileCoordinates coordinates, TileLayer options) {
     final url = _tileUrl(coordinates.x, coordinates.y, coordinates.z);
-    return _CachedTileImageProvider(url, userAgentPackageName);
+    return _CachedTileImageProvider(url, userAgent);
   }
 }
 
 class _CachedTileImageProvider extends ImageProvider<_CachedTileImageProvider> {
   final String url;
-  final String userAgentPackageName;
+  final String userAgent;
 
-  const _CachedTileImageProvider(this.url, this.userAgentPackageName);
+  const _CachedTileImageProvider(this.url, this.userAgent);
 
   @override
   Future<_CachedTileImageProvider> obtainKey(ImageConfiguration configuration) async => this;
@@ -191,11 +198,13 @@ class _CachedTileImageProvider extends ImageProvider<_CachedTileImageProvider> {
       Uint8List? bytes = await TileCacheService().getTile(url);
       if (bytes == null) {
         final response = await http.get(Uri.parse(url), headers: {
-          'User-Agent': userAgentPackageName,
+          'User-Agent': userAgent,
         });
         if (response.statusCode == 200) {
           bytes = response.bodyBytes;
           await TileCacheService().saveTile(url, bytes);
+        } else if (kDebugMode) {
+          debugPrint('瓦片请求失败 HTTP ${response.statusCode}: $url');
         }
       }
       if (bytes == null || bytes.isEmpty) {
@@ -203,6 +212,7 @@ class _CachedTileImageProvider extends ImageProvider<_CachedTileImageProvider> {
       }
       return await decode(await ImmutableBuffer.fromUint8List(bytes));
     } catch (e) {
+      if (kDebugMode) debugPrint('瓦片加载异常: $url, $e');
       scheduleMicrotask(() => PaintingBinding.instance.imageCache.evict(key));
       rethrow;
     } finally {
