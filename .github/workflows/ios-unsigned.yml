@@ -24,7 +24,13 @@ jobs:
         run: flutter pub get
 
       - name: Build iOS (unsigned)
-        run: flutter build ios --release --no-codesign
+        run: |
+          set -o pipefail
+          flutter build ios --release --no-codesign --verbose 2>&1 | tee /tmp/ios_build.log || {
+            echo "===== XCODE FAILURE DETAILS ====="
+            grep -iE "error:|requires a development team|signing|CodeSign|Provisioning" /tmp/ios_build.log | tail -60
+            exit 1
+          }
 
       - name: Embed widget extension
         run: |
