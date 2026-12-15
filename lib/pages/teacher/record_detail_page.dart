@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:smart_run_mobile/models/student/run.dart';
 import 'package:smart_run_mobile/services/api_service.dart';
+import 'package:smart_run_mobile/utils/coordinate_utils.dart';
 import 'package:smart_run_mobile/widgets/app_dialog.dart';
 import 'package:smart_run_mobile/widgets/map_attribution.dart';
 import 'package:smart_run_mobile/widgets/map_tile_layer.dart';
@@ -85,7 +86,11 @@ class _TeacherRecordDetailPageState extends State<TeacherRecordDetailPage> {
       try {
         time = DateTime.parse(p.locTime);
       } catch (_) {}
-      return SpeedPoint(point: LatLng(p.latitude, p.longitude), speed: p.speed, time: time);
+      return SpeedPoint(
+        point: CoordinateUtils.gcj02ToLatLng(p.latitude, p.longitude),
+        speed: p.speed,
+        time: time,
+      );
     }).toList();
   }
 

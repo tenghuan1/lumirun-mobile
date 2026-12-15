@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 
 /// 地图版权署名组件。
 ///
-/// 当前使用高德地图瓦片，需保留高德地图版权信息。
-/// 如后续切换其他瓦片源，请同步更新此组件。
+/// 当前使用天地图瓦片，需保留天地图版权信息。
 class MapAttribution extends StatelessWidget {
   const MapAttribution({super.key});
 
@@ -19,7 +18,7 @@ class MapAttribution extends StatelessWidget {
           borderRadius: BorderRadius.circular(4),
         ),
         child: const Text(
-          '© 高德地图',
+          '© 天地图',
           style: TextStyle(fontSize: 9, color: Colors.black87),
         ),
       ),

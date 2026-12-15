@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:latlong2/latlong.dart';
+
 /// WGS84（GPS 原始坐标）与 GCJ02（火星坐标，国内地图通用）互转。
 ///
 /// 国内地图瓦片（高德、腾讯）使用 GCJ02；GPS 芯片返回 WGS84。
@@ -58,5 +60,14 @@ class CoordinateUtils {
     dLat = (dLat * 180.0) / ((_a * (1 - _ee)) / (magic * sqrtMagic) * _pi);
     dLng = (dLng * 180.0) / (_a / sqrtMagic * cos(radLat) * _pi);
     return (lat: lat - dLat, lng: lng - dLng);
+  }
+
+  /// 业务坐标（GCJ02）转地图绘制坐标。
+  ///
+  /// 存储、上传、围栏判定统一使用 GCJ02；地图瓦片已换成天地图（WGS84），
+  /// 所有点位在交给地图渲染前都要经过本方法反算，否则轨迹会整体偏移约 500 米。
+  static LatLng gcj02ToLatLng(double lat, double lng) {
+    final w = gcj02ToWgs84(lat, lng);
+    return LatLng(w.lat, w.lng);
   }
 }

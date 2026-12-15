@@ -13,6 +13,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:smart_run_mobile/services/api_service.dart';
+import 'package:smart_run_mobile/utils/coordinate_utils.dart';
 import 'package:smart_run_mobile/utils/jwt_helper.dart';
 import 'package:smart_run_mobile/services/student/app_state_service.dart';
 import 'package:smart_run_mobile/services/student/db_service.dart';
@@ -169,7 +170,7 @@ class _RunPageState extends State<RunPage> with WidgetsBindingObserver {
     // 优先使用缓存定位作为地图初始中心，减少平板首次打开时的位置偏差感
     final cached = await LocationService.getLastKnownLocation(maxAgeMinutes: 30);
     if (cached != null && mounted) {
-      _initialMapCenter = LatLng(cached.lat, cached.lng);
+      _initialMapCenter = CoordinateUtils.gcj02ToLatLng(cached.lat, cached.lng);
       _locationNotifier.value = _initialMapCenter;
       _accuracyNotifier.value = cached.accuracy;
       setState(() {});
@@ -508,7 +509,11 @@ class _RunPageState extends State<RunPage> with WidgetsBindingObserver {
 
   void _moveMapTo(LatLng target, {double? zoom}) {
     try {
-      _mapController.move(target, zoom ?? _mapController.camera.zoom);
+      // 入参是业务坐标（GCJ02），地图瓦片为天地图（WGS84），移动前必须反算
+      _mapController.move(
+        CoordinateUtils.gcj02ToLatLng(target.latitude, target.longitude),
+        zoom ?? _mapController.camera.zoom,
+      );
     } catch (_) {}
   }
 
@@ -1565,7 +1570,12 @@ class _RunPageState extends State<RunPage> with WidgetsBindingObserver {
           MaterialPageRoute(
             builder: (_) => RunResultPage(
               record: record,
-              track: _trackNotifier.value.map((e) => e.point).toList(),
+              track: _trackNotifier.value
+                  .map((e) => CoordinateUtils.gcj02ToLatLng(
+                        e.point.latitude,
+                        e.point.longitude,
+                      ))
+                  .toList(),
             ),
           ),
         );
@@ -2587,7 +2597,12 @@ class _MapViewState extends State<_MapView> {
           PolygonLayer(
             polygons: [
               Polygon(
-                points: widget.fencePolygon,
+                points: widget.fencePolygon
+                    .map((p) => CoordinateUtils.gcj02ToLatLng(
+                          p.latitude,
+                          p.longitude,
+                        ))
+                    .toList(),
                 color: const Color(0x334A90E2),
                 borderColor: const Color(0xCC4A90E2),
                 borderStrokeWidth: 2,
@@ -2598,7 +2613,19 @@ class _MapViewState extends State<_MapView> {
           valueListenable: widget.trackNotifier,
           builder: (context, track, _) {
             if (track.length < 2) return const SizedBox.shrink();
-            return SpeedGradientPolyline(points: track, strokeWidth: 5);
+            return SpeedGradientPolyline(
+              points: track
+                  .map((e) => SpeedPoint(
+                        point: CoordinateUtils.gcj02ToLatLng(
+                          e.point.latitude,
+                          e.point.longitude,
+                        ),
+                        speed: e.speed,
+                        time: e.time,
+                      ))
+                  .toList(),
+              strokeWidth: 5,
+            );
           },
         ),
         ValueListenableBuilder<LatLng?>(
@@ -2608,7 +2635,10 @@ class _MapViewState extends State<_MapView> {
             return MarkerLayer(
               markers: [
                 Marker(
-                  point: location,
+                  point: CoordinateUtils.gcj02ToLatLng(
+                    location.latitude,
+                    location.longitude,
+                  ),
                   width: 28,
                   height: 28,
                   child: Container(
