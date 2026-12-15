@@ -34,7 +34,7 @@ import ActivityKit
 /// 由 iOS 在锁屏与灵动岛渲染里程和用时。
 enum RunLiveActivity {
   static func handle(call: FlutterMethodCall, result: @escaping FlutterResult) {
-    guard #available(iOS 16.1, *) else {
+    guard #available(iOS 16.2, *) else {
       result(false)
       return
     }
@@ -61,7 +61,7 @@ enum RunLiveActivity {
 }
 
 #if canImport(ActivityKit)
-@available(iOS 16.1, *)
+@available(iOS 16.2, *)
 final class RunActivityManager {
   static let shared = RunActivityManager()
   private var activity: Activity<RunActivityAttributes>?

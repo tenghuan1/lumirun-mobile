@@ -5,7 +5,7 @@ import ActivityKit
 
 /// 跑步实时活动（锁屏横幅 / 灵动岛）的数据结构。
 /// 主 App 与 Widget Extension 都需要编译本文件，因此不能放在任一 target 的私有目录逻辑里。
-@available(iOS 16.1, *)
+@available(iOS 16.2, *)
 struct RunActivityAttributes: ActivityAttributes {
   public struct ContentState: Codable, Hashable {
     /// 已跑里程（公里）

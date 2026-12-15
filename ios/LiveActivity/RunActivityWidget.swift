@@ -7,7 +7,7 @@ import ActivityKit
 /// 锁屏横幅视图：左侧里程、右侧用时。
 /// 用时用 `Text(_, style: .timer)` 由系统自动走秒，不需要 App 每秒推送更新，
 /// 只有里程变化时才更新一次 ContentState，省电也更稳。
-@available(iOS 16.1, *)
+@available(iOS 16.2, *)
 private struct RunLockScreenView: View {
   let context: ActivityViewContext<RunActivityAttributes>
 
@@ -47,7 +47,7 @@ private struct RunLockScreenView: View {
   }
 }
 
-@available(iOS 16.1, *)
+@available(iOS 16.2, *)
 struct RunActivityWidget: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: RunActivityAttributes.self) { context in
@@ -90,7 +90,7 @@ struct RunActivityWidget: Widget {
 @main
 struct LiveActivityBundle: WidgetBundle {
   var body: some Widget {
-    if #available(iOS 16.1, *) {
+    if #available(iOS 16.2, *) {
       RunActivityWidget()
     }
   }

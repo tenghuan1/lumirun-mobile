@@ -13,6 +13,8 @@ import android.location.LocationManager
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
+import android.os.SystemClock
+import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 
 /**
@@ -253,15 +255,44 @@ class ForegroundService : Service(), LocationListener {
             "$statusLine · 里程 ${String.format("%.2f", distanceKm)} km · 时长 $durationText"
         }
 
-        return NotificationCompat.Builder(this, CHANNEL_ID)
+        // 锁屏卡片：里程由 Dart 侧每 5 秒刷新，计时交给系统 Chronometer 自动走秒，
+        // 这样锁屏后不用频繁唤醒通知更新，时间也不会像静态文本那样停住。
+        val base = SystemClock.elapsedRealtime() - durationSeconds * 1000L
+        val description = if (statusLine.isNullOrEmpty()) {
+            "正在跑步"
+        } else {
+            "正在跑步 · $statusLine"
+        }
+        val distanceText = String.format("%.2f 公里", distanceKm)
+
+        fun buildViews(): RemoteViews {
+            val v = RemoteViews(packageName, R.layout.notification_run)
+            v.setTextViewText(R.id.notif_distance, distanceText)
+            v.setTextViewText(R.id.notif_title, description)
+            v.setChronometer(R.id.notif_chronometer, base, null, true)
+            return v
+        }
+
+        val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("正在跑步")
             .setContentText(text)
             .setSmallIcon(R.drawable.ic_notification)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setShowWhen(false)
             .setContentIntent(contentIntent)
+            .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .build()
+            .setCustomContentView(buildViews())
+            .setCustomBigContentView(buildViews())
+        // Android 12 起前台服务通知默认延后约 10 秒展示，立即模式让锁屏能马上看到
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            builder.setForegroundServiceBehavior(
+                NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE
+            )
+        }
+        return builder.build()
     }
 
     private fun createNotificationChannel() {
