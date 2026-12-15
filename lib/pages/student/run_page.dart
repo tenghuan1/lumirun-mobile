@@ -21,6 +21,7 @@ import 'package:smart_run_mobile/services/student/face_service.dart';
 import 'package:smart_run_mobile/pages/student/main_page.dart';
 import 'package:smart_run_mobile/pages/student/run_result_page.dart';
 import 'package:smart_run_mobile/services/student/foreground_service.dart';
+import 'package:smart_run_mobile/services/student/live_activity_service.dart';
 import 'package:smart_run_mobile/services/student/connectivity_service.dart';
 import 'package:smart_run_mobile/models/student/run.dart';
 import 'package:smart_run_mobile/widgets/app_dialog.dart';
@@ -836,6 +837,8 @@ class _RunPageState extends State<RunPage> with WidgetsBindingObserver {
     LocationService.pauseTracking();
     _countdownTimer?.cancel();
     _uiTimer?.cancel();
+    // 暂停时撤下锁屏横幅，避免系统计时器继续走秒导致时长虚高
+    unawaited(LiveActivityService.end());
     if (_currentRun != null) {
       await DbService.saveRunSession(
         runId: _currentRun!.id,
@@ -997,6 +1000,14 @@ class _RunPageState extends State<RunPage> with WidgetsBindingObserver {
     _uiTimer?.cancel();
     _elapsedBaseAt = DateTime.now();
     _elapsedBaseValue = _elapsedNotifier.value;
+    // 开始或恢复跑步时创建锁屏横幅（iOS 实时活动），已存在则忽略
+    unawaited(
+      LiveActivityService.start(
+        name: '跑步中',
+        distanceKm: _distanceNotifier.value,
+        elapsedSeconds: _elapsedNotifier.value,
+      ),
+    );
     _uiTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!_isRunning || _isPaused) {
         timer.cancel();
@@ -1015,6 +1026,13 @@ class _RunPageState extends State<RunPage> with WidgetsBindingObserver {
       // 每 5 秒刷新一次前台通知
       if (_elapsedNotifier.value % 5 == 0) {
         _updateForegroundNotification();
+        // 同步刷新锁屏横幅上的里程
+        unawaited(
+          LiveActivityService.update(
+            distanceKm: _distanceNotifier.value,
+            elapsedSeconds: _elapsedNotifier.value,
+          ),
+        );
       }
       // 里程碑语音播报：每 10 分钟或每 1 公里，以先达到的为准
       final elapsed = _elapsedNotifier.value;
@@ -1297,6 +1315,7 @@ class _RunPageState extends State<RunPage> with WidgetsBindingObserver {
     _countdownTimer?.cancel();
     _uiTimer?.cancel();
     _holdTimer?.cancel();
+    unawaited(LiveActivityService.end());
     try {
       await DbService.clearRunSession(_currentRun!.id);
       await AppStateService.clearLastRoute();
@@ -1478,6 +1497,7 @@ class _RunPageState extends State<RunPage> with WidgetsBindingObserver {
     _countdownTimer?.cancel();
     _uiTimer?.cancel();
     _holdTimer?.cancel();
+    unawaited(LiveActivityService.end());
 
     try {
       await ApiService.abortRun(_currentRun!.id, abnormalType);
@@ -1509,6 +1529,7 @@ class _RunPageState extends State<RunPage> with WidgetsBindingObserver {
     _countdownTimer?.cancel();
     _uiTimer?.cancel();
     _holdTimer?.cancel();
+    unawaited(LiveActivityService.end());
 
     final runId = _currentRun!.id;
 
