@@ -21,12 +21,15 @@ class MapTileLayer extends StatelessWidget {
       // 看起来像蒙了一层遮罩，成绩页对比之下尤其明显。
       // 域名用 wprd：webrd 是网页端旧图源，CDN 缓存长期不刷新（实测 Age 达 11 天），
       // 底图数据明显滞后；wprd 为现行图源，同坐标瓦片内容更新。
-      urlTemplate: 'https://wprd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=7&x={x}&y={y}&z={z}',
+      // scl=2：高德的 512px 高清瓦片开关（参数名是 scl 不是 scale，用 scale 无效），
+      // 一块 512px 图绘制在 256 逻辑像素上，相当于把放大倍数从 3 倍降到 1.5 倍，
+      // 高分屏下路网与文字明显变清楚；流量约为普通瓦片的 3 倍，由本地缓存分担。
+      urlTemplate: 'https://wprd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scl=2&style=7&x={x}&y={y}&z={z}',
       subdomains: const ['1', '2', '3', '4'],
       userAgentPackageName: 'com.smartrun.mobile',
       // 本地瓦片缓存：减少流量与弱网卡顿，可在「我的-地图缓存」中查看与清理
       tileProvider: CachedNetworkTileProvider(
-        urlTemplate: 'https://wprd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=7&x={x}&y={y}&z={z}',
+        urlTemplate: 'https://wprd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scl=2&style=7&x={x}&y={y}&z={z}',
         subdomains: const ['1', '2', '3', '4'],
         userAgentPackageName: 'com.smartrun.mobile',
       ),
