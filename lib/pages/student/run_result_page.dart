@@ -169,20 +169,23 @@ class RunResultPage extends StatelessWidget {
                         ),
                       ),
                       children: [
-                        // 关闭淡入：成绩页是一次性静态展示，淡入未完成时会像蒙了层灰
-                        const MapTileLayer(fadeIn: false),
+                        // 静态回看页限制在 16 级，可安全开启高清瓦片，避免高分屏路网发虚
+                        const MapTileLayer(
+                          fadeIn: false,
+                          highResolution: true,
+                        ),
                         PolylineLayer(
                           polylines: [
-                            // 深色描边打底，保证浅色地图上路线清晰
+                            // 深色实线描边配合深金色轨迹，在浅灰天地图上保持清晰轮廓
                             Polyline(
                               points: track,
-                              strokeWidth: 10,
-                              color: Colors.black.withOpacity(0.28),
+                              strokeWidth: 11,
+                              color: Colors.black.withOpacity(0.55),
                             ),
                             Polyline(
                               points: track,
-                              strokeWidth: 5,
-                              color: _gold,
+                              strokeWidth: 6,
+                              color: const Color(0xFFFFC400),
                             ),
                           ],
                         ),
@@ -190,14 +193,14 @@ class RunResultPage extends StatelessWidget {
                           markers: [
                             Marker(
                               point: track.first,
-                              width: 22,
-                              height: 22,
+                              width: 26,
+                              height: 26,
                               child: _dot(p, p.success),
                             ),
                             Marker(
                               point: track.last,
-                              width: 22,
-                              height: 22,
+                              width: 26,
+                              height: 26,
                               child: _dot(p, p.primaryText),
                             ),
                           ],

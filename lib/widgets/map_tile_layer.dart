@@ -12,7 +12,16 @@ class MapTileLayer extends StatefulWidget {
   /// 否则相机初始化时瓦片重载会停留在半透明状态，看起来像蒙了一层遮罩。
   final bool fadeIn;
 
-  const MapTileLayer({super.key, this.fadeIn = true});
+  /// 高分屏下是否使用高清瓦片。
+  /// 天地图没有独立的 @2x 瓦片地址，开启后由 flutter_map 请求 z+1 瓦片并缩小绘制。
+  /// 仅用于缩放级别受限的静态地图，避免实时地图高缩放时超出瓦片层级。
+  final bool highResolution;
+
+  const MapTileLayer({
+    super.key,
+    this.fadeIn = true,
+    this.highResolution = false,
+  });
 
   @override
   State<MapTileLayer> createState() => _MapTileLayerState();
@@ -80,7 +89,7 @@ class _MapTileLayerState extends State<MapTileLayer> {
         subdomains: _subdomains,
       ),
       tileDisplay: display,
-      retinaMode: false,
+      retinaMode: widget.highResolution && RetinaMode.isHighDensity(context),
       maxZoom: 19,
       maxNativeZoom: 18,
       panBuffer: 2,

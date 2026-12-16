@@ -1,6 +1,6 @@
 ﻿name: smart_run_mobile
 description: 校园智慧跑步防代跑系统移动端
-version: 1.0.27+27
+version: 1.0.28+28
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
