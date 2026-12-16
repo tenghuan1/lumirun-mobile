@@ -13,7 +13,6 @@ import 'package:smart_run_mobile/services/student/connectivity_service.dart';
 import 'package:smart_run_mobile/services/student/db_service.dart';
 import 'package:smart_run_mobile/services/student/location_simulation_service.dart';
 import 'package:smart_run_mobile/services/student/step_counter_service.dart';
-import 'package:smart_run_mobile/utils/coordinate_utils.dart';
 import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -21,8 +20,8 @@ import 'package:latlong2/latlong.dart';
 ///
 /// 采用“FusedLocationProvider 优先 + LocationManager 兜底”的双引擎策略，
 /// 以兼容国内缺少 GMS 的华为/国产定制系统。
-/// 所有 GPS 原始坐标为 WGS84，在展示与上传前统一转换为 GCJ02，
-/// 避免国内地图上出现偏移。
+/// 所有 GPS 原始坐标为 WGS84，展示、落盘与上传全程保持一致，
+/// 与天地图（WGS84/CGCS2000）瓦片天然对齐，无需任何纠偏。
 class LocationService {
   static bool _isRunning = false;
   static bool _isPaused = false;
@@ -48,7 +47,7 @@ class LocationService {
   static double? _smoothLat;
   static double? _smoothLng;
 
-  // 上一次计入里程并上传的原始 GCJ02 坐标。
+  // 上一次计入里程并上传的原始 WGS84 坐标。
   // 里程与上传必须使用原始坐标：低通平滑后的坐标会持续滞后于真实位置
   // （alpha 上限 0.4 时每秒只前进真实位移的 40%），造成里程被系统性压缩。
   // 平滑坐标仅用于地图渲染与实时界面展示。
@@ -279,29 +278,28 @@ class LocationService {
 
     developer.log('[Loc] raw lat=$lat lng=$lng speedMps=$speedMps acc=$accuracy sim=$_simulationEnabled running=$_isRunning runId=$_currentRunId', name: 'MoveU.Loc');
 
-    // WGS84 -> GCJ02 纠偏，用于地图展示与后端落盘
-    final gcj = CoordinateUtils.wgs84ToGcj02(lat, lng);
-    final gcjLat = gcj.lat;
-    final gcjLng = gcj.lng;
+    // 全链路统一使用 WGS84 原始坐标，与天地图瓦片一致，无需纠偏
+    final ptLat = lat;
+    final ptLng = lng;
 
     // 模拟位置本身无 GPS 噪声，直接采用原始坐标，避免低通滤波造成里程膨胀。
     // 真实 GPS 做低通滤波，但降低 alpha 上限，减少抖动带来的距离高估。
     if (_simulationEnabled) {
-      _smoothLat = gcjLat;
-      _smoothLng = gcjLng;
+      _smoothLat = ptLat;
+      _smoothLng = ptLng;
     } else if (accuracy >= 0 && accuracy <= 200) {
       if (_smoothLat == null || _smoothLng == null) {
-        _smoothLat = gcjLat;
-        _smoothLng = gcjLng;
+        _smoothLat = ptLat;
+        _smoothLng = ptLng;
       } else {
         final alpha = (20 / accuracy).clamp(0.05, 0.4);
-        _smoothLat = _smoothLat! + alpha * (gcjLat - _smoothLat!);
-        _smoothLng = _smoothLng! + alpha * (gcjLng - _smoothLng!);
+        _smoothLat = _smoothLat! + alpha * (ptLat - _smoothLat!);
+        _smoothLng = _smoothLng! + alpha * (ptLng - _smoothLng!);
       }
     }
 
-    final emitLat = _smoothLat ?? gcjLat;
-    final emitLng = _smoothLng ?? gcjLng;
+    final emitLat = _smoothLat ?? ptLat;
+    final emitLng = _smoothLng ?? ptLng;
 
     _notifyListeners(emitLat, emitLng, speedMps, accuracy);
 
@@ -314,7 +312,7 @@ class LocationService {
     if (accuracy < 0 || accuracy > 150) return;
 
     try {
-      // 里程累计与上传统一使用原始 GCJ02 坐标（gcjLat/gcjLng），
+      // 里程累计与上传统一使用原始 WGS84 坐标（ptLat/ptLng），
       // 平滑坐标只用于地图渲染。此前用平滑坐标计算会导致里程系统性偏少：
       // 低通滤波每步只向真实位置靠近 alpha（≤0.4），跑得越快落后越多。
       final now = DateTime.now();
@@ -330,7 +328,7 @@ class LocationService {
         final meters = _distanceCalc.as(
           LengthUnit.Meter,
           LatLng(_lastSmoothedLat!, _lastSmoothedLng!),
-          LatLng(gcjLat, gcjLng),
+          LatLng(ptLat, ptLng),
         );
         if (meters < minMoveMeters) {
           // 原地或微抖动：只刷新"定位存活"时间，不推进里程基准点，
@@ -348,8 +346,8 @@ class LocationService {
         }
         developer.log('[Loc] move meters=${meters.toStringAsFixed(2)} dt=${effectiveDt.toStringAsFixed(1)}s total=${_totalDistanceMeters.toStringAsFixed(2)}', name: 'MoveU.Loc');
       }
-      _lastSmoothedLat = gcjLat;
-      _lastSmoothedLng = gcjLng;
+      _lastSmoothedLat = ptLat;
+      _lastSmoothedLng = ptLng;
       _lastAcceptedPointTime = now;
       _lastAcceptedPointAt = now;
 
@@ -357,8 +355,8 @@ class LocationService {
       // 而 Geolocator 返回的 speed 为 m/s，上传前转换为 km/h 避免单位不一致导致跑步被误作废。
       final speedKmh = speedMps * 3.6;
       final point = LocationPoint(
-        longitude: gcjLng,
-        latitude: gcjLat,
+        longitude: ptLng,
+        latitude: ptLat,
         locTime: DateFormat('yyyy-MM-dd HH:mm:ss').format(DateTime.now()),
         speed: speedKmh,
         gpsAccuracy: accuracy.toInt(),
@@ -397,7 +395,7 @@ class LocationService {
     } catch (_) {}
   }
 
-  /// 读取最近一次缓存的高质量定位（GCJ02）。
+  /// 读取最近一次缓存的高质量定位（WGS84）。
   /// [maxAgeMinutes] 超过该时长的缓存将被视为无效。
   static Future<({double lat, double lng, double accuracy})?> getLastKnownLocation({int maxAgeMinutes = 30}) async {
     try {
@@ -440,7 +438,7 @@ class LocationService {
     return true;
   }
 
-  /// 获取当前位置（GCJ02）。
+  /// 获取当前位置（WGS84）。
   static Future<({double lat, double lng, double? accuracy})?> getCurrentLocation() async {
     if (!await _checkPermissions()) return null;
     try {
@@ -448,8 +446,7 @@ class LocationService {
         desiredAccuracy: LocationAccuracy.bestForNavigation,
       );
       if (position == null) return null;
-      final gcj = CoordinateUtils.wgs84ToGcj02(position.latitude, position.longitude);
-      return (lat: gcj.lat, lng: gcj.lng, accuracy: position.accuracy);
+      return (lat: position.latitude, lng: position.longitude, accuracy: position.accuracy);
     } catch (e) {
       return null;
     }
@@ -510,7 +507,7 @@ class LocationService {
     return null;
   }
 
-  /// 等待一个满足精度要求的位置，timeoutSeconds 后返回最佳位置（GCJ02）。
+  /// 等待一个满足精度要求的位置，timeoutSeconds 后返回最佳位置（WGS84）。
   ///
   /// 优先使用 30 分钟内缓存的高质量定位，避免平板首次进入页面时
   /// 因 Fused Provider 返回缓存/网络粗定位而产生“偏移数公里”的错觉。
@@ -561,8 +558,7 @@ class LocationService {
         if (completer.isCompleted) {
           final p = await completer.future;
           if (p == null) return null;
-          final gcj = CoordinateUtils.wgs84ToGcj02(p.latitude, p.longitude);
-          return (lat: gcj.lat, lng: gcj.lng, accuracy: p.accuracy);
+          return (lat: p.latitude, lng: p.longitude, accuracy: p.accuracy);
         }
       }
     } catch (e) {
@@ -588,8 +584,7 @@ class LocationService {
       return null;
     }
     developer.log('[LocDiag] waitForAccurateLocation: result lat=${result.latitude} lng=${result.longitude} acc=${result.accuracy}', name: 'MoveU.Loc');
-    final gcj = CoordinateUtils.wgs84ToGcj02(result.latitude, result.longitude);
-    return (lat: gcj.lat, lng: gcj.lng, accuracy: result.accuracy);
+    return (lat: result.latitude, lng: result.longitude, accuracy: result.accuracy);
   }
 
   static Future<void> startTracking(int runId) async {

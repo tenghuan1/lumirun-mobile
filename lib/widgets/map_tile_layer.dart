@@ -5,8 +5,8 @@ import 'package:smart_run_mobile/services/student/tile_cache_service.dart';
 /// 统一的国内合规地图瓦片层。
 ///
 /// 使用天地图（国家地理信息公共服务平台）的球面墨卡托栅格瓦片，
-/// 坐标系为 WGS84（CGCS2000），与 GPS 原始坐标一致。
-/// 展示的 GCJ02 历史点位需先经 CoordinateUtils.gcj02ToWgs84 反算。
+/// 坐标系为 WGS84（CGCS2000），与 GPS 原始坐标及后端存储坐标完全一致，
+/// 全链路无需任何坐标纠偏。
 class MapTileLayer extends StatefulWidget {
   /// 是否启用瓦片淡入动画。静态展示（如成绩页截图式地图）建议关闭，
   /// 否则相机初始化时瓦片重载会停留在半透明状态，看起来像蒙了一层遮罩。

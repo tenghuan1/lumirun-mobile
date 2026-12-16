@@ -11,7 +11,7 @@ import 'package:smart_run_mobile/widgets/map_tile_layer.dart';
 class RunResultPage extends StatelessWidget {
   final RunRecord record;
 
-  /// 本次跑步的轨迹点（GCJ02），用于绘制路线。
+  /// 本次跑步的轨迹点（WGS84），用于绘制路线。
   final List<LatLng> track;
 
   const RunResultPage({super.key, required this.record, this.track = const []});

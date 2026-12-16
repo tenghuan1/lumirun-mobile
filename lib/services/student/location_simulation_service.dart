@@ -9,7 +9,7 @@ import 'package:latlong2/latlong.dart';
 /// 仅在开发/测试环境使用，方便在无真机或室内场景下完整验证跑步流程：
 /// 开始跑步 → 实时画轨迹 → 上传点位 → 结束跑步 → 记录详情回放轨迹。
 ///
-/// 提供的坐标为 WGS84，与真实 GPS 一致；LocationService 会按正常流程将其转换为 GCJ02。
+/// 提供的坐标为 WGS84，与真实 GPS 一致，LocationService 原样使用。
 class LocationSimulationService {
   static final LocationSimulationService _instance = LocationSimulationService._internal();
   factory LocationSimulationService() => _instance;
@@ -35,7 +35,7 @@ class LocationSimulationService {
 
   /// 默认测试路线：在 school 1 围栏（服务端 fence:school:1，沈阳理工大学一带，
   /// 经度 123.442~123.523、纬度 41.648~41.699）内绕圈，约 1.0 km/圈。
-  /// 坐标为 WGS84，LocationService 会转换为 GCJ02 后展示与上传。
+  /// 坐标为 WGS84，LocationService 原样展示与上传。
   /// 路线四角均位于围栏多边形内部，可稳定通过后端围栏校验。
   static final List<LatLng> defaultRoute = _buildSmoothRoute([
     const LatLng(41.670270, 123.468080),

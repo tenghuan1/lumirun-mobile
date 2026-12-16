@@ -13,7 +13,6 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:smart_run_mobile/services/api_service.dart';
-import 'package:smart_run_mobile/utils/coordinate_utils.dart';
 import 'package:smart_run_mobile/utils/jwt_helper.dart';
 import 'package:smart_run_mobile/services/student/app_state_service.dart';
 import 'package:smart_run_mobile/services/student/db_service.dart';
@@ -170,7 +169,7 @@ class _RunPageState extends State<RunPage> with WidgetsBindingObserver {
     // 优先使用缓存定位作为地图初始中心，减少平板首次打开时的位置偏差感
     final cached = await LocationService.getLastKnownLocation(maxAgeMinutes: 30);
     if (cached != null && mounted) {
-      _initialMapCenter = CoordinateUtils.gcj02ToLatLng(cached.lat, cached.lng);
+      _initialMapCenter = LatLng(cached.lat, cached.lng);
       _locationNotifier.value = _initialMapCenter;
       _accuracyNotifier.value = cached.accuracy;
       setState(() {});
@@ -509,9 +508,9 @@ class _RunPageState extends State<RunPage> with WidgetsBindingObserver {
 
   void _moveMapTo(LatLng target, {double? zoom}) {
     try {
-      // 入参是业务坐标（GCJ02），地图瓦片为天地图（WGS84），移动前必须反算
+      // 坐标与天地图瓦片同为 WGS84，可直接移动
       _mapController.move(
-        CoordinateUtils.gcj02ToLatLng(target.latitude, target.longitude),
+        target,
         zoom ?? _mapController.camera.zoom,
       );
     } catch (_) {}
@@ -1571,7 +1570,7 @@ class _RunPageState extends State<RunPage> with WidgetsBindingObserver {
             builder: (_) => RunResultPage(
               record: record,
               track: _trackNotifier.value
-                  .map((e) => CoordinateUtils.gcj02ToLatLng(
+                  .map((e) => LatLng(
                         e.point.latitude,
                         e.point.longitude,
                       ))
@@ -2598,7 +2597,7 @@ class _MapViewState extends State<_MapView> {
             polygons: [
               Polygon(
                 points: widget.fencePolygon
-                    .map((p) => CoordinateUtils.gcj02ToLatLng(
+                    .map((p) => LatLng(
                           p.latitude,
                           p.longitude,
                         ))
@@ -2616,7 +2615,7 @@ class _MapViewState extends State<_MapView> {
             return SpeedGradientPolyline(
               points: track
                   .map((e) => SpeedPoint(
-                        point: CoordinateUtils.gcj02ToLatLng(
+                        point: LatLng(
                           e.point.latitude,
                           e.point.longitude,
                         ),
@@ -2635,7 +2634,7 @@ class _MapViewState extends State<_MapView> {
             return MarkerLayer(
               markers: [
                 Marker(
-                  point: CoordinateUtils.gcj02ToLatLng(
+                  point: LatLng(
                     location.latitude,
                     location.longitude,
                   ),
