@@ -82,7 +82,7 @@ class _MapTileLayerState extends State<MapTileLayer> {
       fit: StackFit.expand,
       children: [
         // 卫星影像为 img，矢量底图为 vec
-        _buildLayer(isSatellite ? 'img' : 'vec', display),
+        _buildLayer(isSatellite ? 'img' : 'vec', display, isBase: true),
         // 注记层必须叠在底图之上，否则地图没有地名与路名。
         // 矢量底图对应 cva，卫星影像对应 cia。
         if (_showLabels)
@@ -96,7 +96,7 @@ class _MapTileLayerState extends State<MapTileLayer> {
     );
   }
 
-  Widget _buildLayer(String layer, TileDisplay display) {
+  Widget _buildLayer(String layer, TileDisplay display, {bool isBase = false}) {
     final url = _url(layer);
     return TileLayer(
       urlTemplate: url,
@@ -108,6 +108,24 @@ class _MapTileLayerState extends State<MapTileLayer> {
         subdomains: _subdomains,
       ),
       tileDisplay: display,
+      // 底图瓦片加载失败时给出明确提示，避免整片空白被误认为“地图看不清”
+      tileBuilder: isBase
+          ? (context, tileWidget, tile) {
+              if (tile.loadError) {
+                return const ColoredBox(
+                  color: Color(0xFF2B2F33),
+                  child: Center(
+                    child: Icon(
+                      Icons.map_outlined,
+                      size: 16,
+                      color: Colors.white24,
+                    ),
+                  ),
+                );
+              }
+              return tileWidget;
+            }
+          : null,
       retinaMode: widget.highResolution && RetinaMode.isHighDensity(context),
       maxZoom: 19,
       maxNativeZoom: 18,
