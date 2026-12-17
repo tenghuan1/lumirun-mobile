@@ -351,6 +351,12 @@ class _RecordDetailPageState extends State<RecordDetailPage> {
     // 地图最大化：高度接近宽度，保证一屏能看清整条路线；
     // 用 CameraFit.bounds 自动缩放到轨迹范围，而不是固定 zoom。
     final hasTrack = _latLngPoints.length >= 2;
+    // 起终点几乎重合时不做 CameraFit，否则会放大到只剩纯色瓦片的层级
+    final tooShort = hasTrack &&
+        (_latLngPoints.first.latitude - _latLngPoints.last.latitude).abs() <
+            0.0002 &&
+        (_latLngPoints.first.longitude - _latLngPoints.last.longitude).abs() <
+            0.0002;
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: Container(
@@ -367,18 +373,18 @@ class _RecordDetailPageState extends State<RecordDetailPage> {
                     options: MapOptions(
                       // 卫星影像底图偏深，避免瓦片加载前闪白
                       backgroundColor: const Color(0xFF2B2F33),
-                      initialCameraFit: hasTrack
+                      initialCameraFit: hasTrack && !tooShort
                           ? CameraFit.bounds(
                               bounds: LatLngBounds.fromPoints(_latLngPoints),
                               padding: const EdgeInsets.all(40),
                               // 更高层级在天地图只有建筑轮廓，放大反而看不清
-                              maxZoom: 16,
+                              maxZoom: 15,
                             )
                           : null,
                       initialCenter: _latLngPoints.isNotEmpty
                           ? _latLngPoints.first
                           : const LatLng(39.9042, 116.4074),
-                      initialZoom: 16,
+                      initialZoom: tooShort ? 13 : 15,
                     ),
                     children: [
                       // 回看页用卫星影像，轨迹在深色底图上更清晰

@@ -313,6 +313,12 @@ class _TeacherRecordDetailPageState extends State<TeacherRecordDetailPage> {
   }
 
   Widget _buildMapCard() {
+    // 起终点几乎重合时不做 CameraFit，否则会放大到只剩纯色瓦片的层级
+    final tooShort = _latLngPoints.length > 1 &&
+        (_latLngPoints.first.latitude - _latLngPoints.last.latitude).abs() <
+            0.0002 &&
+        (_latLngPoints.first.longitude - _latLngPoints.last.longitude).abs() <
+            0.0002;
     return Container(
       decoration: _cardDecoration,
       child: ClipRRect(
@@ -327,15 +333,15 @@ class _TeacherRecordDetailPageState extends State<TeacherRecordDetailPage> {
                     options: MapOptions(
                       // 卫星影像底图偏深，避免瓦片加载前闪白
                       backgroundColor: const Color(0xFF2B2F33),
-                      initialCameraFit: _latLngPoints.length > 1
+                      initialCameraFit: _latLngPoints.length > 1 && !tooShort
                           ? CameraFit.bounds(
                               bounds: LatLngBounds.fromPoints(_latLngPoints),
                               padding: const EdgeInsets.all(40),
-                              maxZoom: 16,
+                              maxZoom: 15,
                             )
                           : null,
                       initialCenter: _latLngPoints.isNotEmpty ? _latLngPoints.first : const LatLng(39.9042, 116.4074),
-                      initialZoom: 16,
+                      initialZoom: tooShort ? 13 : 15,
                     ),
                     children: [
                       // 回看页用卫星影像，轨迹在深色底图上更清晰

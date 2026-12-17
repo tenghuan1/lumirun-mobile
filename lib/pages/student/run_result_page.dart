@@ -143,6 +143,12 @@ class RunResultPage extends StatelessWidget {
   }
 
   Widget _buildMap(_Palette p, String statusText, Color statusColor) {
+    // 起终点几乎重合（GPS 未定位、原地跑）时，CameraFit 会把地图放大到
+    // 16 级以上，该层级只有纯色瓦片，整张卡片看起来像一块灰板；
+    // 此时改为固定 13 级，展示跑动位置周边的街区与路网。
+    final tooShort = track.length > 1 &&
+        (track.first.latitude - track.last.latitude).abs() < 0.0002 &&
+        (track.first.longitude - track.last.longitude).abs() < 0.0002;
     return ClipRRect(
       borderRadius: BorderRadius.circular(14),
       child: SizedBox(
@@ -156,15 +162,17 @@ class RunResultPage extends StatelessWidget {
                       options: MapOptions(
                         // 卫星影像底图偏深，避免瓦片加载前闪白
                         backgroundColor: const Color(0xFF2B2F33),
-                        initialCameraFit: CameraFit.bounds(
-                          bounds: LatLngBounds.fromPoints(track),
-                          padding: const EdgeInsets.all(38),
-                          // 短距离轨迹若按容器铺满会放大到 18 级，
-                          // 该层级只有建筑轮廓没有路网，整张图发白看不清
-                          maxZoom: 16,
-                        ),
+                        initialCameraFit: tooShort
+                            ? null
+                            : CameraFit.bounds(
+                                bounds: LatLngBounds.fromPoints(track),
+                                padding: const EdgeInsets.all(38),
+                                // 短距离轨迹若按容器铺满会放大到 18 级，
+                                // 该层级只有建筑轮廓没有路网，整张图发白看不清
+                                maxZoom: 15,
+                              ),
                         initialCenter: track.first,
-                        initialZoom: 16,
+                        initialZoom: tooShort ? 13 : 15,
                         interactionOptions: const InteractionOptions(
                           flags: InteractiveFlag.none,
                         ),
