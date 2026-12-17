@@ -325,11 +325,21 @@ class _TeacherRecordDetailPageState extends State<TeacherRecordDetailPage> {
                 children: [
                   FlutterMap(
                     options: MapOptions(
+                      // 卫星影像底图偏深，避免瓦片加载前闪白
+                      backgroundColor: const Color(0xFF2B2F33),
+                      initialCameraFit: _latLngPoints.length > 1
+                          ? CameraFit.bounds(
+                              bounds: LatLngBounds.fromPoints(_latLngPoints),
+                              padding: const EdgeInsets.all(40),
+                              maxZoom: 16,
+                            )
+                          : null,
                       initialCenter: _latLngPoints.isNotEmpty ? _latLngPoints.first : const LatLng(39.9042, 116.4074),
                       initialZoom: 16,
                     ),
                     children: [
-                      const MapTileLayer(),
+                      // 回看页用卫星影像，轨迹在深色底图上更清晰
+                      const MapTileLayer(style: MapTileStyle.satellite),
                       if (_points.length > 1) AnimatedSpeedGradientPolyline(points: _points),
                       if (_latLngPoints.isNotEmpty)
                         MarkerLayer(

@@ -2,6 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:smart_run_mobile/services/student/tile_cache_service.dart';
 
+/// 底图样式。
+enum MapTileStyle {
+  /// 矢量底图：浅色路网，跑步过程中便于看清路名与走向。
+  vector,
+
+  /// 卫星影像：细节丰富、底色深，跑完回看轨迹时轨迹线更醒目。
+  satellite,
+}
+
 /// 统一的国内合规地图瓦片层。
 ///
 /// 使用天地图（国家地理信息公共服务平台）的球面墨卡托栅格瓦片，
@@ -17,10 +26,14 @@ class MapTileLayer extends StatefulWidget {
   /// 仅用于缩放级别受限的静态地图，避免实时地图高缩放时超出瓦片层级。
   final bool highResolution;
 
+  /// 底图样式，默认矢量底图。
+  final MapTileStyle style;
+
   const MapTileLayer({
     super.key,
     this.fadeIn = true,
     this.highResolution = false,
+    this.style = MapTileStyle.vector,
   });
 
   @override
@@ -32,7 +45,7 @@ class _MapTileLayerState extends State<MapTileLayer> {
   static const String _tk = '64658ce327c73bbbc25480d48f787a7e';
   static const List<String> _subdomains = ['0', '1', '2', '3', '4', '5', '6', '7'];
 
-  /// 注记层（cva）显示的最小缩放级别。
+  /// 注记层显示的最小缩放级别。
   /// 低缩放下地名/路名小到无法辨认，且注记瓦片与底图瓦片一一对应，
   /// 叠加显示会让天地图配额请求量翻倍，故默认不加载。
   static const double _labelMinZoom = 13;
@@ -64,14 +77,20 @@ class _MapTileLayerState extends State<MapTileLayer> {
     final display = widget.fadeIn
         ? const TileDisplay.fadeIn()
         : const TileDisplay.instantaneous();
+    final isSatellite = widget.style == MapTileStyle.satellite;
     return Stack(
       fit: StackFit.expand,
       children: [
-        _buildLayer('vec', display),
-        // cva 是地名与道路注记的独立透明图层，必须叠在路网之上，否则地图没有文字
+        // 卫星影像为 img，矢量底图为 vec
+        _buildLayer(isSatellite ? 'img' : 'vec', display),
+        // 注记层必须叠在底图之上，否则地图没有地名与路名。
+        // 矢量底图对应 cva，卫星影像对应 cia。
         if (_showLabels)
           IgnorePointer(
-            child: _buildLayer('cva', const TileDisplay.instantaneous()),
+            child: _buildLayer(
+              isSatellite ? 'cia' : 'cva',
+              const TileDisplay.instantaneous(),
+            ),
           ),
       ],
     );

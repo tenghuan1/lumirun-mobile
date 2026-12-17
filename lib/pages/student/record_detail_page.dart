@@ -365,10 +365,14 @@ class _RecordDetailPageState extends State<RecordDetailPage> {
                 children: [
                   FlutterMap(
                     options: MapOptions(
+                      // 卫星影像底图偏深，避免瓦片加载前闪白
+                      backgroundColor: const Color(0xFF2B2F33),
                       initialCameraFit: hasTrack
                           ? CameraFit.bounds(
                               bounds: LatLngBounds.fromPoints(_latLngPoints),
                               padding: const EdgeInsets.all(40),
+                              // 更高层级在天地图只有建筑轮廓，放大反而看不清
+                              maxZoom: 16,
                             )
                           : null,
                       initialCenter: _latLngPoints.isNotEmpty
@@ -377,7 +381,8 @@ class _RecordDetailPageState extends State<RecordDetailPage> {
                       initialZoom: 16,
                     ),
                     children: [
-                      const MapTileLayer(),
+                      // 回看页用卫星影像，轨迹在深色底图上更清晰
+                      const MapTileLayer(style: MapTileStyle.satellite),
                       if (hasTrack) AnimatedSpeedGradientPolyline(points: _points),
                       if (_latLngPoints.isNotEmpty)
                         MarkerLayer(

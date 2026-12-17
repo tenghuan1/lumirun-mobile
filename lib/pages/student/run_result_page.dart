@@ -154,7 +154,8 @@ class RunResultPage extends StatelessWidget {
               child: track.length > 1
                   ? FlutterMap(
                       options: MapOptions(
-                        backgroundColor: const Color(0xFFF2F3F5),
+                        // 卫星影像底图偏深，避免瓦片加载前闪白
+                        backgroundColor: const Color(0xFF2B2F33),
                         initialCameraFit: CameraFit.bounds(
                           bounds: LatLngBounds.fromPoints(track),
                           padding: const EdgeInsets.all(38),
@@ -169,23 +170,24 @@ class RunResultPage extends StatelessWidget {
                         ),
                       ),
                       children: [
-                        // 静态回看页限制在 16 级，可安全开启高清瓦片，避免高分屏路网发虚
+                        // 结束页用卫星影像：矢量底图在郊区几乎全白，轨迹对比度太低
                         const MapTileLayer(
                           fadeIn: false,
                           highResolution: true,
+                          style: MapTileStyle.satellite,
                         ),
                         PolylineLayer(
                           polylines: [
-                            // 深色实线描边配合深金色轨迹，在浅灰天地图上保持清晰轮廓
+                            // 深色描边 + 高亮轨迹，在卫星影像与矢量底图上都能看清
                             Polyline(
                               points: track,
-                              strokeWidth: 11,
-                              color: Colors.black.withOpacity(0.55),
+                              strokeWidth: 13,
+                              color: Colors.black.withOpacity(0.45),
                             ),
                             Polyline(
                               points: track,
-                              strokeWidth: 6,
-                              color: const Color(0xFFFFC400),
+                              strokeWidth: 7,
+                              color: const Color(0xFFFFD400),
                             ),
                           ],
                         ),
@@ -193,15 +195,15 @@ class RunResultPage extends StatelessWidget {
                           markers: [
                             Marker(
                               point: track.first,
-                              width: 26,
-                              height: 26,
+                              width: 30,
+                              height: 30,
                               child: _dot(p, p.success),
                             ),
                             Marker(
                               point: track.last,
-                              width: 26,
-                              height: 26,
-                              child: _dot(p, p.primaryText),
+                              width: 30,
+                              height: 30,
+                              child: _dot(p, p.danger),
                             ),
                           ],
                         ),
