@@ -195,14 +195,22 @@ class _CachedTileImageProvider extends ImageProvider<_CachedTileImageProvider> {
     StreamController<ImageChunkEvent> chunkEvents,
   ) async {
     try {
-      Uint8List? bytes = await TileCacheService().getTile(url);
-      if (bytes == null) {
+      Uint8List? bytes;
+      // 缓存目录不可用（权限、初始化失败）时不能让整张瓦片失败，直接走网络
+      try {
+        bytes = await TileCacheService().getTile(url);
+      } catch (_) {
+        bytes = null;
+      }
+      if (bytes == null || bytes.isEmpty) {
         final response = await http.get(Uri.parse(url), headers: {
           'User-Agent': userAgent,
         });
         if (response.statusCode == 200) {
           bytes = response.bodyBytes;
-          await TileCacheService().saveTile(url, bytes);
+          try {
+            await TileCacheService().saveTile(url, bytes);
+          } catch (_) {}
         } else if (kDebugMode) {
           debugPrint('瓦片请求失败 HTTP ${response.statusCode}: $url');
         }
