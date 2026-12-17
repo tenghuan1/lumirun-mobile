@@ -181,7 +181,6 @@ class RunResultPage extends StatelessWidget {
                         // 结束页用卫星影像：矢量底图在郊区几乎全白，轨迹对比度太低
                         const MapTileLayer(
                           fadeIn: false,
-                          highResolution: true,
                           style: MapTileStyle.satellite,
                         ),
                         PolylineLayer(
