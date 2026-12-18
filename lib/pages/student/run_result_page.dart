@@ -179,8 +179,10 @@ class RunResultPage extends StatelessWidget {
                         ),
                       ),
                       children: [
-                        // 与跑步过程、历史记录保持一致：矢量底图 + 路名注记
-                        const MapTileLayer(),
+                        // 与跑步过程、历史记录保持一致：矢量底图 + 路名注记。
+                        // 关闭淡入：页面刚打开时截图或查看，瓦片会停在半透明状态，
+                        // 整张图看起来像蒙了一层白纱。
+                        const MapTileLayer(fadeIn: false),
                         PolylineLayer(
                           polylines: [
                             // 浅色底图上用深蓝主线 + 白色描边保证对比度
