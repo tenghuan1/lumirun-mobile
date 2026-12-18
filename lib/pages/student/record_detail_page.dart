@@ -371,8 +371,8 @@ class _RecordDetailPageState extends State<RecordDetailPage> {
                 children: [
                   FlutterMap(
                     options: MapOptions(
-                      // 卫星影像底图偏深，避免瓦片加载前闪白
-                      backgroundColor: const Color(0xFF2B2F33),
+                      // 矢量底图偏浅，用浅色背景避免瓦片加载前闪出深色块
+                      backgroundColor: const Color(0xFFF2F3F5),
                       initialCameraFit: hasTrack && !tooShort
                           ? CameraFit.bounds(
                               bounds: LatLngBounds.fromPoints(_latLngPoints),
@@ -387,8 +387,8 @@ class _RecordDetailPageState extends State<RecordDetailPage> {
                       initialZoom: tooShort ? 13 : 15,
                     ),
                     children: [
-                      // 回看页用卫星影像，轨迹在深色底图上更清晰
-                      const MapTileLayer(style: MapTileStyle.satellite),
+                      // 与跑步过程中的地图保持一致：矢量底图 + 路名注记
+                      const MapTileLayer(),
                       if (hasTrack) AnimatedSpeedGradientPolyline(points: _points),
                       if (_latLngPoints.isNotEmpty)
                         MarkerLayer(
