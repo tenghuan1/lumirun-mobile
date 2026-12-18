@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:smart_run_mobile/models/student/run.dart';
 import 'package:smart_run_mobile/widgets/map_attribution.dart';
 import 'package:smart_run_mobile/widgets/map_tile_layer.dart';
@@ -179,10 +180,7 @@ class RunResultPage extends StatelessWidget {
                       ),
                       children: [
                         // 结束页用卫星影像：矢量底图在郊区几乎全白，轨迹对比度太低
-                        const MapTileLayer(
-                          fadeIn: false,
-                          style: MapTileStyle.satellite,
-                        ),
+                        const MapTileLayer(style: MapTileStyle.satellite),
                         PolylineLayer(
                           polylines: [
                             // 深色描边 + 高亮轨迹，在卫星影像与矢量底图上都能看清
@@ -225,6 +223,30 @@ class RunResultPage extends StatelessWidget {
                         style: TextStyle(fontSize: 13, color: p.secondaryText),
                       ),
                     ),
+            ),
+            // 版本水印：用于核对设备上实际运行的包版本，便于定位“以为已更新”的问题
+            Positioned(
+              left: 8,
+              bottom: 8,
+              child: FutureBuilder<PackageInfo>(
+                future: PackageInfo.fromPlatform(),
+                builder: (context, snap) {
+                  if (!snap.hasData) return const SizedBox.shrink();
+                  return Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.75),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      'v${snap.data!.version}+${snap.data!.buildNumber}',
+                      style:
+                          const TextStyle(fontSize: 9, color: Colors.black87),
+                    ),
+                  );
+                },
+              ),
             ),
             Positioned(
               top: 10,
