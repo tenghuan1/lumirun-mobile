@@ -161,8 +161,10 @@ class RunResultPage extends StatelessWidget {
               child: track.length > 1
                   ? FlutterMap(
                       options: MapOptions(
-                        // 矢量底图偏浅，用浅色背景避免瓦片加载前闪出深色块
-                        backgroundColor: const Color(0xFFF2F3F5),
+                        // 卫星影像：天地图矢量底图在本区域只有约 10 级灰阶差
+                        // （底色 240、建筑 250、道路 255），放大后仍是白纸，
+                        // 提高对比度也无法产生可辨要素，只有影像能看清。
+                        backgroundColor: const Color(0xFF2B2F33),
                         initialCameraFit: tooShort
                             ? null
                             : CameraFit.bounds(
@@ -179,22 +181,24 @@ class RunResultPage extends StatelessWidget {
                         ),
                       ),
                       children: [
-                        // 与跑步过程、历史记录保持一致：矢量底图 + 路名注记。
-                        // 关闭淡入：页面刚打开时截图或查看，瓦片会停在半透明状态，
-                        // 整张图看起来像蒙了一层白纱。
-                        const MapTileLayer(fadeIn: false),
+                        // 卫星影像 + 影像注记：矢量底图在该区域要素过浅，
+                        // 实测放大后接近纯白，无法辨认建筑与道路
+                        const MapTileLayer(
+                          fadeIn: false,
+                          style: MapTileStyle.satellite,
+                        ),
                         PolylineLayer(
                           polylines: [
-                            // 浅色底图上用深蓝主线 + 白色描边保证对比度
+                            // 卫星影像偏深，用黑色描边 + 高亮金色主线
                             Polyline(
                               points: track,
-                              strokeWidth: 12,
-                              color: Colors.white.withOpacity(0.9),
+                              strokeWidth: 13,
+                              color: Colors.black.withOpacity(0.45),
                             ),
                             Polyline(
                               points: track,
                               strokeWidth: 7,
-                              color: const Color(0xFF1F6FEB),
+                              color: const Color(0xFFFFD400),
                             ),
                           ],
                         ),

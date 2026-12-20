@@ -321,9 +321,12 @@ class LocationService {
         _lastAcceptedPointAt = now;
         return;
       }
-      // 静止抖动阈值：随定位精度自适应（精度越差噪声越大），
-      // 位移小于该值时视为原地不动，不累计里程也不上传点位。
-      final minMoveMeters = (accuracy * 0.25).clamp(1.0, 6.0);
+      // 静止抖动阈值：手机静置不动时，GPS 会每隔十几秒输出一次 10–20 米的
+      // 随机漂移，单段速度约 0.5–1.5 m/s，能同时绕过上面的静止速度判断和
+      // 下面的段速度上限，半小时可虚增出近 1 公里里程。这里把「位移小于该值
+      // 即视为原地不动」的半径放大到 20–30 米（随精度自适应）：
+      // 累计仍在锚点确认移动后进行，不会丢失真实距离，只是把漂移整体吞掉。
+      final minMoveMeters = (accuracy * 0.5).clamp(20.0, 30.0);
       if (_lastSmoothedLat != null && _lastSmoothedLng != null && _lastAcceptedPointTime != null) {
         final meters = _distanceCalc.as(
           LengthUnit.Meter,
