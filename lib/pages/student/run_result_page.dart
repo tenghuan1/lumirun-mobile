@@ -164,6 +164,8 @@ class RunResultPage extends StatelessWidget {
                         // 卫星影像：天地图矢量底图在本区域只有约 10 级灰阶差
                         // （底色 240、建筑 250、道路 255），放大后仍是白纸，
                         // 提高对比度也无法产生可辨要素，只有影像能看清。
+                        // 无轨迹时不做 bounds 自适应，固定 16 级看起点周边：
+                        // 13 级卫星影像每像素约 19 米，放大到卡片高度会糊成一片灰。
                         backgroundColor: const Color(0xFF2B2F33),
                         initialCameraFit: tooShort
                             ? null
@@ -175,7 +177,7 @@ class RunResultPage extends StatelessWidget {
                                 maxZoom: 15,
                               ),
                         initialCenter: track.first,
-                        initialZoom: tooShort ? 13 : 15,
+                        initialZoom: tooShort ? 16 : 15,
                         interactionOptions: const InteractionOptions(
                           flags: InteractiveFlag.none,
                         ),
